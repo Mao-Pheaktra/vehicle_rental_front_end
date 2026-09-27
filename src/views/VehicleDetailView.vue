@@ -443,7 +443,7 @@
             <span>{{ scheduleError }}</span>
           </div> -->
 
-          <div class="p-4 bg-[var(--background)] rounded-2xl border border-[var(--border)] flex items-center justify-between gap-4">
+          <!-- <div class="p-4 bg-[var(--background)] rounded-2xl border border-[var(--border)] flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 min-w-0">
               <div class="w-9 h-9 rounded-xl bg-[var(--accent)]/10 text-[var(--accent)] border border-[var(--accent)]/20 flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-location-dot text-xs"></i>
@@ -454,7 +454,7 @@
               </div>
             </div>
             <span class="hidden sm:block text-[9px] font-bold text-[var(--muted)] whitespace-nowrap">Flexible pickup</span>
-          </div>
+          </div> -->
         </section>
 
         <!-- RESERVATION SUMMARY (MOVED HERE) -->

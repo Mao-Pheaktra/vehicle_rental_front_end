@@ -471,17 +471,17 @@
   Complete Payment
 </button>
 
-              <button
+              <!-- <button
                 v-else
                 @click.stop="viewBookingDetails(booking.id)"
                 class="py-2 px-3 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-bold rounded-[var(--radius-md)] transition-all cursor-pointer text-center"
               >
                 View Details
-              </button>
+              </button> -->
               <button
                 v-if="normalizeStatus(booking.status) !== 'CANCELLED'"
                 @click.stop="goToReceipt(booking.id)"
-                class="py-2 px-3 bg-[var(--background)] hover:bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] text-xs font-bold rounded-[var(--radius-md)] transition-all cursor-pointer text-center flex items-center justify-center gap-1.5"
+                class="py-2 px-3 bg-slate-900 text-white  hover:bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] text-xs font-bold rounded-[var(--radius-md)] transition-all cursor-pointer text-center flex items-center justify-center gap-1.5"
               >
                 <i class="fa-solid fa-receipt text-[10px]"></i>
                 Receipt

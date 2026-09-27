@@ -338,8 +338,8 @@ import { useBookingStore } from '../stores/Booking'
 import { usePaymentStore } from '../stores/Payment'
 
 // import heroImage from '../assets/hero.png'
-// import abaLogo from '../assets/ABA.webp'
-// import acledaLogo from '../assets/ACELEDA.jpg'
+import abaQr from '../assets/aba.jpg'
+import acledaQr from '../assets/acleda.jpg'
 // import bakongLogo from '../assets/Bakong.png'
 
 const route = useRoute()
@@ -409,12 +409,14 @@ const banks = [
     name: 'ABA Bank',
     className: 'aba',
     logo: 'https://i.pinimg.com/736x/e2/33/f5/e233f5b0c5a358449398f202b03f063a.jpg',
+     qrImage: abaQr,
   },
   {
     key: 'acleda',
     name: 'ACLEDA Bank',
     className: 'acleda',
     logo: 'https://www.acledabank.com.kh/kh/assets/download_material/download-logo-blue.jpg',
+     qrImage: acledaQr,
   },
 ]
 
@@ -495,9 +497,18 @@ const formattedAmount = computed(
     ).toFixed(2)
 )
 
-const activeQrImage = computed(
-  () => bakongQrImage.value
-)
+const activeQrImage = computed(() => {
+  if (selectedBankKey.value === 'aba') {
+    return selectedBank.value.qrImage
+  }
+
+  if (selectedBankKey.value === 'acleda') {
+    return selectedBank.value.qrImage
+  }
+
+  // Keep existing Bakong behavior
+  return bakongQrImage.value
+})
 
 const isQrExpired = computed(
   () =>
@@ -744,12 +755,26 @@ function selectBank(bankKey) {
    * ABA / ACLEDA selection is
    * currently UI selection only.
    */
+   function selectBank(bankKey) {
+  unlockPaymentAudio()
+
+  selectedBankKey.value = bankKey
+  paymentError.value = ''
+
+  /*
+   * Only Bakong needs to create/load
+   * a backend payment session.
+   *
+   * ABA and ACLEDA are currently
+   * static QR images.
+   */
   if (
-    selectedMethod.value ===
-    'qr'
+    selectedMethod.value === 'qr' &&
+    bankKey === 'bakong'
   ) {
     initializeBakongPayment()
   }
+}
 }
 
 /*

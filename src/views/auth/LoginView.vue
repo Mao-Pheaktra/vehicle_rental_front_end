@@ -2,9 +2,7 @@
   <div class="auth-split-page auth-login-page">
     <section class="auth-visual">
       <div class="visual-content">
-        <div class="auth-hero-icon">
-          <CarFront :size="42" />
-        </div>
+       
         <h1>Your Journey Starts Here</h1>
         <p>
           Access 500+ premium vehicles. Seamless booking, transparent pricing,
@@ -35,12 +33,29 @@
           Back to home
         </RouterLink>
 
-        <RouterLink to="/" class="auth-logo">
-          <span class="logo-mark">
-            <CarFront :size="18" />
-          </span>
-          DriveEase
-        </RouterLink>
+<RouterLink
+  to="/"
+  class="auth-logo"
+>
+  <span class="logo-mark">
+    <img
+      v-if="logoUrl"
+      :src="logoUrl"
+      :alt="websiteName"
+      class="auth-logo-image"
+      @error="handleLogoError"
+    />
+
+    <CarFront
+      v-else
+      :size="18"
+    />
+  </span>
+
+  <span>
+    {{ websiteName }}
+  </span>
+</RouterLink>
       </div>
 
       <div class="auth-form-container">
@@ -124,8 +139,8 @@
             {{ auth.error }}
           </div>
 
-          <button class="btn btn-primary btn-full" :disabled="auth.loading">
-            {{ auth.loading ? 'Signing in...' : 'Sign In' }}
+          <button class="btn bg-gray-900 text-white btn-full" :disabled="auth.loading">
+            {{ auth.loading ? 'Log in...' : 'Log In' }}
           </button>
         </form>
 
@@ -139,10 +154,24 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted } from 'vue'
-import { ArrowLeft, CarFront, Eye, EyeOff, Mail, Lock } from '@lucide/vue'
+import {
+  reactive,
+  ref,
+  onMounted
+} from 'vue'
+
+import {
+  ArrowLeft,
+  CarFront,
+  Eye,
+  EyeOff,
+  Mail,
+  Lock
+} from '@lucide/vue'
+
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/Auth'
+import { getCustomizerSettings } from '../../api/customizer'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -155,52 +184,220 @@ const form = reactive({
 
 const showPassword = ref(false)
 
-// Intercept OAuth callback parameter if redirected back from Google authentication
-onMounted(() => {
-  const token = route.query.token
-  const error = route.query.error
+
+// =========================================================
+// CUSTOMIZER
+// =========================================================
+
+const websiteName = ref('DriveEase')
+const logoUrl = ref(null)
+
+
+// =========================================================
+// FORMAT IMAGE URL
+// Same logic as Navbar
+// =========================================================
+
+function formatImageUrl(rawPath) {
+
+  if (!rawPath || typeof rawPath !== 'string') {
+    return null
+  }
+
+  const path = rawPath.trim()
+
+  if (!path) {
+    return null
+  }
+
+  // Cloudinary / external URL
+  if (
+    path.startsWith('http://') ||
+    path.startsWith('https://') ||
+    path.startsWith('data:')
+  ) {
+    return path
+  }
+
+  // Backend local image
+  const cleanPath = path.startsWith('/')
+    ? path
+    : `/${path}`
+
+  return `http://localhost:8080${cleanPath}`
+}
+
+
+// =========================================================
+// FETCH CUSTOMIZER
+// Same logic as Navbar
+// =========================================================
+
+async function fetchCustomizer() {
+
+  try {
+
+    const response =
+      await getCustomizerSettings()
+
+    /*
+     * Supports:
+     *
+     * {
+     *   data: {
+     *      websiteName: "...",
+     *      logo: "..."
+     *   }
+     * }
+     *
+     * or:
+     *
+     * {
+     *   websiteName: "...",
+     *   logo: "..."
+     * }
+     */
+
+    let data =
+      response?.data ?? response
+
+    // Handle ApiResponse wrapping
+    if (data?.data) {
+      data = data.data
+    }
+
+    websiteName.value =
+      data?.websiteName ||
+      'DriveEase'
+
+    logoUrl.value =
+      formatImageUrl(data?.logo)
+
+    // Browser tab title
+    document.title =
+      websiteName.value
+
+  } catch (error) {
+
+    console.error(
+      'Failed to fetch customizer settings:',
+      error
+    )
+
+    websiteName.value =
+      'DriveEase'
+
+    logoUrl.value = null
+  }
+}
+
+
+// =========================================================
+// LOGO ERROR
+// =========================================================
+
+function handleLogoError(event) {
+
+  console.error(
+    'Website logo failed:',
+    event.target.src
+  )
+
+  logoUrl.value = null
+}
+
+
+// =========================================================
+// GOOGLE OAUTH CALLBACK
+// =========================================================
+
+onMounted(async () => {
+
+  // Load website settings
+  await fetchCustomizer()
+
+  const token =
+    route.query.token
+
+  const error =
+    route.query.error
 
   if (error) {
-    auth.error = 'Google login failed. Please try again.'
+
+    auth.error =
+      'Google login failed. Please try again.'
+
     return
   }
 
   if (token) {
-    const success = auth.handleGoogleCallback()
+
+    const success =
+      auth.handleGoogleCallback()
 
     if (success) {
-      const user = auth.user
-      console.log('Logged in user:', user)
-      console.log('User role:', user?.role)
+
+      const user =
+        auth.user
+
+      console.log(
+        'Logged in user:',
+        user
+      )
+
+      console.log(
+        'User role:',
+        user?.role
+      )
 
       if (user?.role === 'ADMIN') {
-        router.push('/admin/dashboard')
+
+        router.push(
+          '/admin/dashboard'
+        )
+
       } else {
+
         router.push('/')
       }
     }
   }
 })
+
+
+// =========================================================
+// LOGIN
+// =========================================================
+
 async function login() {
+
   try {
+
     await auth.login(form)
 
     // Get logged-in user's role
-    const user = auth.user
+    const user =
+      auth.user
 
     if (user?.role === 'ADMIN') {
-      router.push('/admin/dashboard')
-      
+
+      router.push(
+        '/admin/dashboard'
+      )
+
     } else {
-      const redirect = route.query.redirect || '/'
+
+      const redirect =
+        route.query.redirect || '/'
+
       router.push(redirect)
     }
+
   } catch {
     // Error state is maintained in auth.error
   }
 }
 </script>
-
 <style scoped>
 .auth-split-page {
   display: flex;
@@ -475,5 +672,21 @@ async function login() {
   color: #2563eb;
   font-weight: 600;
   text-decoration: none;
+}
+
+.auth-logo-image {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+}
+
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 </style>
