@@ -33,6 +33,9 @@
       <div>
         <h3>Company</h3>
         <RouterLink to="/">Home</RouterLink>
+        <RouterLink to="vehicle/">Vehicle</RouterLink>
+        <RouterLink to="/my-booking">My Booking</RouterLink>
+        <RouterLink to="/favorites">My Favorit</RouterLink>
         <RouterLink to="/locations">Location</RouterLink>
         <RouterLink to="/">Blog</RouterLink>
       </div>

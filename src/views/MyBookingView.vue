@@ -481,7 +481,7 @@
               <button
                 v-if="normalizeStatus(booking.status) !== 'CANCELLED'"
                 @click.stop="goToReceipt(booking.id)"
-                class="py-2 px-3 bg-slate-900 text-white  hover:bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] text-xs font-bold rounded-[var(--radius-md)] transition-all cursor-pointer text-center flex items-center justify-center gap-1.5"
+                class="py-2 px-3 bg-slate-900 text-white   border border-[var(--border)] text-xs font-bold rounded-[var(--radius-md)] transition-all cursor-pointer text-center flex items-center justify-center gap-1.5"
               >
                 <i class="fa-solid fa-receipt text-[10px]"></i>
                 Receipt

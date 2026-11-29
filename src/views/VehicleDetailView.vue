@@ -163,7 +163,7 @@
                       </button>
 
 
-
+<!-- 
               <div class="grid grid-cols-2 gap-3 mt-3">
               <button
                       type="button"
@@ -188,7 +188,7 @@
                 >
                   <i class="fa-solid fa-phone text-xs"></i> Call Us
                 </a>
-              </div>
+              </div> -->
             </div>
           </div>
         </article>
